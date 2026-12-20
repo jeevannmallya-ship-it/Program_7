@@ -1,36 +1,44 @@
-pipeline{ 
-  agent any 
-  stages { 
-     stage('Checkout') { 
-        steps{ 
-          checkout scm 
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
         }
-     }
-    stage('Build'){
-      steps {
-        echo 'Checking Python application'
-        bat 'python -m py_compile app.py'
-      }
+
+        stage('Build') {
+            steps {
+                echo 'Building Java Calculator Application'
+                bat 'javac Calculator.java'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Executing Calculator Tests'
+                bat 'java Calculator'
+            }
+        }
+
+        stage('Run Application') {
+            steps {
+                echo 'Running Calculator Application'
+                bat 'java Calculator'
+            }
+        }
     }
-    stage('Test'){
-      steps {
-        echo 'Executing automated Tests'
-         bat 'python -m unittest app'
-      }
+
+    post {
+        success {
+            echo 'CI Pipeline completed Successfully'
+        }
+
+        failure {
+            echo 'CI Pipeline failed'
+        }
     }
-    stage('Run Application'){
-      steps{
-        bat 'python app.py'
-      }
-    }
-  }
-  post {
-    success {
-      echo 'CI Pipeline completed Successfully'
-    }
-    failure {
-      echo 'CI Pipeline failed'
-    }
-  }
 }
-      
